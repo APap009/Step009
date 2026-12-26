@@ -122,6 +122,12 @@
       word-break: break-word;
     }
 
+    .duplicate-indicator {
+      margin-left: 12px;
+      color: #e48a91;
+      white-space: nowrap;
+    }
+
     .selected-digits:empty::before {
       content: "เลขที่วิน";
       color: var(--muted);
@@ -230,10 +236,27 @@
     let selectedItems = [..."0123456789"];
     let inputTimer = null;
     let resetState = false;
-    selectedDigits.textContent = selectedItems.join("");
 
     function uniqueDigits(value) {
       return [...new Set(value.replace(/[^0-9]/g, ""))];
+    }
+
+    function renderSelectedDigits(value) {
+      selectedDigits.replaceChildren(document.createTextNode(value));
+      const frequencies = new Map();
+      for (const digit of value) {
+        frequencies.set(digit, (frequencies.get(digit) || 0) + 1);
+      }
+      const duplicates = [...frequencies]
+        .filter(([, frequency]) => frequency > 1)
+        .map(([digit]) => digit);
+
+      if (duplicates.length) {
+        const indicator = document.createElement("span");
+        indicator.className = "duplicate-indicator";
+        indicator.textContent = `เลขซ้ำ: ${duplicates.join("")}`;
+        selectedDigits.append(indicator);
+      }
     }
 
     function cleanDigits(value) {
@@ -331,8 +354,8 @@
 
     function render() {
       const items = selectedItems;
-      count.textContent = `${resetState ? 0 : items.length} ตัว`;
       const distinctItems = uniqueDigits(items.join(""));
+      count.textContent = `${resetState ? 0 : distinctItems.length} ตัว`;
 
       const twoUnique = combinations(distinctItems, 2);
       const twoRepeated = combinationsWithRepetition(distinctItems, 2);
@@ -353,7 +376,7 @@
       clearTimeout(inputTimer);
       resetState = false;
       selectedItems = [...digits];
-      selectedDigits.textContent = digits;
+      renderSelectedDigits(digits);
       digitsInput.value = "";
       render();
     }
@@ -376,11 +399,12 @@
       clearTimeout(inputTimer);
       resetState = true;
       selectedItems = ["0"];
-      selectedDigits.textContent = "0";
+      renderSelectedDigits("0");
       digitsInput.value = "0";
       render();
     });
 
+    renderSelectedDigits(selectedItems.join(""));
     render();
   </script>
 </body>
