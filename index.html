@@ -254,7 +254,7 @@
       if (duplicates.length) {
         const indicator = document.createElement("span");
         indicator.className = "duplicate-indicator";
-        indicator.textContent = `เลขซ้ำ: ${duplicates.join("")}`;
+        indicator.textContent = `เลขซ้ำ: ${duplicates.join(", ")}`;
         selectedDigits.append(indicator);
       }
     }
