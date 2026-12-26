@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>สร้างเลขวิน</title>
+  <style>
+    :root {
+      --page: #17181e;
+      --panel: #23242b;
+      --input: #202128;
+      --border: #3a3c46;
+      --text: #e8e6eb;
+      --muted: #a6a3ae;
+      --pink: #bc8eac;
+      --green: #8fbaa5;
+      --red: #cf8998;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--text);
+      font-family: "Noto Sans Thai", "Tahoma", sans-serif;
+    }
+
+    .topbar {
+      height: 70px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: #1c1d24;
+      border-bottom: 1px solid #2d2e37;
+    }
+
+    .topbar-title {
+      width: 980px;
+      max-width: calc(100% - 30px);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .app {
+      width: 980px;
+      max-width: calc(100% - 30px);
+      margin: 20px auto 40px;
+    }
+
+    .summary {
+      height: 84px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 20px;
+      background: linear-gradient(110deg, #34303a, #2a2a32);
+      border: 1px solid #45414b;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
+    }
+
+    .summary-title {
+      font-size: 28px;
+      font-weight: 800;
+      grid-column: 1;
+    }
+
+    .summary-count {
+      grid-column: 2;
+      font-size: 27px;
+      font-weight: 800;
+      justify-self: center;
+    }
+
+    .reset {
+      grid-column: 3;
+      justify-self: end;
+      border: 0;
+      border-radius: 6px;
+      min-width: 84px;
+      height: 44px;
+      background: #4a3b49;
+      color: #ead8e5;
+      font: 800 16px inherit;
+      cursor: pointer;
+    }
+
+    .reset:hover { background: #5a4758; }
+
+    .digits {
+      width: 100%;
+      height: 62px;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--input);
+      color: var(--text);
+      padding: 0 16px;
+      font: 700 18px monospace;
+      outline: none;
+    }
+
+    .digits:focus { border-color: #82798a; }
+    .digits::placeholder { color: #898691; }
+
+    .selected-digits {
+      min-height: 62px;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--input);
+      color: var(--text);
+      padding: 15px 16px;
+      font: 700 18px monospace;
+      letter-spacing: 1px;
+      word-break: break-word;
+    }
+
+    .selected-digits:empty::before {
+      content: "เลขที่วิน";
+      color: var(--muted);
+    }
+
+    .card {
+      border-radius: 7px;
+      margin: 10px 0;
+      padding: 13px 16px 14px;
+      background: var(--panel);
+      border-left: 7px solid var(--green);
+    }
+
+    .card.pink { border-left-color: var(--red); }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .card-title .pink-text { color: var(--red); }
+    .card-title .green-text { color: var(--green); }
+
+    .copy {
+      border: 0;
+      border-radius: 5px;
+      height: 40px;
+      padding: 0 14px;
+      background: #574354;
+      color: #eadde8;
+      font: 800 14px inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .card.pink .copy { background: #594149; }
+    .copy:hover, .card.pink .copy:hover { filter: brightness(1.15); }
+
+    .numbers {
+      font-size: 17px;
+      line-height: 1.55;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 680px) {
+      .topbar { height: 56px; }
+      .topbar-title { height: 56px; font-size: 22px; }
+      .app { margin-top: 14px; }
+      .summary { height: 76px; padding: 0 13px; }
+      .summary-title { font-size: 23px; }
+      .summary-count { font-size: 22px; }
+      .reset { min-width: 64px; height: 40px; }
+      .digits { height: 58px; }
+      .card { padding: 12px 12px 13px; }
+      .card-title { font-size: 17px; }
+      .copy { height: 36px; padding: 0 10px; }
+      .numbers { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">ชุดเลข</div>
+  </header>
+
+  <main class="app">
+    <section class="summary">
+      <div class="summary-title">วินเลข</div>
+      <div class="summary-count" id="count">10 ตัว</div>
+      <button class="reset" id="reset" type="button">RESET</button>
+    </section>
+
+    <input
+      class="digits"
+      id="digits"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="กรอกตัวเลขแล้วกด Enter"
+      aria-label="ตัวเลข"
+    >
+
+    <div class="selected-digits" id="selectedDigits" aria-label="เลขที่วิน"></div>
+
+    <div id="results"></div>
+  </main>
+
+  <script>
+    const digitsInput = document.getElementById("digits");
+    const count = document.getElementById("count");
+    const results = document.getElementById("results");
+    const reset = document.getElementById("reset");
+    const selectedDigits = document.getElementById("selectedDigits");
+    let selectedItems = [..."0123456789"];
+    let inputTimer = null;
+    let resetState = false;
+    selectedDigits.textContent = selectedItems.join("");
+
+    function uniqueDigits(value) {
+      return [...new Set(value.replace(/[^0-9]/g, ""))];
+    }
+
+    function cleanDigits(value) {
+      return value.replace(/[^0-9]/g, "");
+    }
+
+    function combinations(items, length) {
+      const output = [];
+
+      function build(start, prefix) {
+        if (prefix.length === length) {
+          output.push(prefix.join(""));
+          return;
+        }
+        for (let i = start; i < items.length; i++) {
+          build(i + 1, [...prefix, items[i]]);
+        }
+      }
+
+      build(0, []);
+      return output;
+    }
+
+    function combinationsWithRepetition(items, length) {
+      const output = [];
+
+      function build(start, prefix) {
+        if (prefix.length === length) {
+          output.push(prefix.join(""));
+          return;
+        }
+        for (let i = start; i < items.length; i++) {
+          build(i, [...prefix, items[i]]);
+        }
+      }
+
+      build(0, []);
+      return output;
+    }
+
+    function makeCard(titleClass, titleText, data, pink) {
+      const card = document.createElement("section");
+      card.className = `card${pink ? " pink" : ""}`;
+
+      const head = document.createElement("div");
+      head.className = "card-head";
+
+      const title = document.createElement("div");
+      title.className = "card-title";
+      title.innerHTML = titleClass === "pink"
+        ? `<span class="pink-text">${titleText}</span>`
+        : `<span class="green-text">${titleText}</span>`;
+
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "copy";
+      copy.textContent = "คัดลอก";
+      copy.addEventListener("click", async () => {
+        const textToCopy = data.join(", ");
+
+        let copied = false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(textToCopy);
+            copied = true;
+          } catch {}
+        }
+
+        if (!copied) {
+          const textarea = document.createElement("textarea");
+          textarea.value = textToCopy;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          copied = document.execCommand("copy");
+          textarea.remove();
+        }
+
+        copy.textContent = copied ? "คัดลอกแล้ว" : "ล้มเหลว";
+        setTimeout(() => { copy.textContent = "คัดลอก"; }, 900);
+      });
+
+      const numbers = document.createElement("div");
+      numbers.className = "numbers";
+      numbers.textContent = data.length ? data.join(", ") : "กรุณากรอกตัวเลข";
+
+      head.append(title, copy);
+      card.append(head, numbers);
+      return card;
+    }
+
+    function render() {
+      const items = selectedItems;
+      count.textContent = `${resetState ? 0 : items.length} ตัว`;
+      const distinctItems = uniqueDigits(items.join(""));
+
+      const twoUnique = combinations(distinctItems, 2);
+      const twoRepeated = combinationsWithRepetition(distinctItems, 2);
+      const threeUnique = combinations(distinctItems, 3);
+      const threeRepeated = combinationsWithRepetition(distinctItems, 3);
+
+      results.replaceChildren(
+        makeCard("pink", "วิน 2 ตัว ไม่รวมเบิ้ล", resetState ? ["0"] : twoUnique, true),
+        makeCard("green", "วิน 2 ตัว รวมเบิ้ล", resetState ? ["0"] : twoRepeated, false),
+        makeCard("pink", "วิน 3 ตัว ไม่รวมเบิ้ล", resetState ? ["0"] : threeUnique, true),
+        makeCard("green", "วิน 3 ตัว รวมเบิ้ล", resetState ? ["0"] : threeRepeated, false)
+      );
+    }
+
+    function applyDigits() {
+      const digits = cleanDigits(digitsInput.value);
+      if (!digits) return;
+      clearTimeout(inputTimer);
+      resetState = false;
+      selectedItems = [...digits];
+      selectedDigits.textContent = digits;
+      digitsInput.value = "";
+      render();
+    }
+
+    digitsInput.addEventListener("input", () => {
+      digitsInput.value = cleanDigits(digitsInput.value);
+      clearTimeout(inputTimer);
+      if (digitsInput.value) {
+        inputTimer = setTimeout(applyDigits, 500);
+      }
+    });
+
+    digitsInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") applyDigits();
+    });
+
+    digitsInput.addEventListener("blur", applyDigits);
+
+    reset.addEventListener("click", () => {
+      clearTimeout(inputTimer);
+      resetState = true;
+      selectedItems = ["0"];
+      selectedDigits.textContent = "0";
+      digitsInput.value = "0";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
