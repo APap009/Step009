@@ -233,7 +233,7 @@
     const results = document.getElementById("results");
     const reset = document.getElementById("reset");
     const selectedDigits = document.getElementById("selectedDigits");
-    let selectedItems = [..."0123456789"];
+    let selectedItems = [];
     let inputTimer = null;
     let resetState = false;
 
@@ -345,7 +345,7 @@
 
       const numbers = document.createElement("div");
       numbers.className = "numbers";
-      numbers.textContent = data.length ? data.join(", ") : "กรุณากรอกตัวเลข";
+      numbers.textContent = data.join(", ");
 
       head.append(title, copy);
       card.append(head, numbers);
