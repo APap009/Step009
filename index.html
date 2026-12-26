@@ -235,7 +235,6 @@
     const selectedDigits = document.getElementById("selectedDigits");
     let selectedItems = [];
     let inputTimer = null;
-    let resetState = false;
 
     function uniqueDigits(value) {
       return [...new Set(value.replace(/[^0-9]/g, ""))];
@@ -355,7 +354,7 @@
     function render() {
       const items = selectedItems;
       const distinctItems = uniqueDigits(items.join(""));
-      count.textContent = `${resetState ? 0 : distinctItems.length} ตัว`;
+      count.textContent = `${distinctItems.length} ตัว`;
 
       const twoUnique = combinations(distinctItems, 2);
       const twoRepeated = combinationsWithRepetition(distinctItems, 2);
@@ -363,10 +362,10 @@
       const threeRepeated = combinationsWithRepetition(distinctItems, 3);
 
       results.replaceChildren(
-        makeCard("pink", "วิน 2 ตัว ไม่รวมเบิ้ล", resetState ? ["0"] : twoUnique, true),
-        makeCard("green", "วิน 2 ตัว รวมเบิ้ล", resetState ? ["0"] : twoRepeated, false),
-        makeCard("pink", "วิน 3 ตัว ไม่รวมเบิ้ล", resetState ? ["0"] : threeUnique, true),
-        makeCard("green", "วิน 3 ตัว รวมเบิ้ล", resetState ? ["0"] : threeRepeated, false)
+        makeCard("pink", "วิน 2 ตัว ไม่รวมเบิ้ล", twoUnique, true),
+        makeCard("green", "วิน 2 ตัว รวมเบิ้ล", twoRepeated, false),
+        makeCard("pink", "วิน 3 ตัว ไม่รวมเบิ้ล", threeUnique, true),
+        makeCard("green", "วิน 3 ตัว รวมเบิ้ล", threeRepeated, false)
       );
     }
 
@@ -374,7 +373,6 @@
       const digits = cleanDigits(digitsInput.value);
       if (!digits) return;
       clearTimeout(inputTimer);
-      resetState = false;
       selectedItems = [...digits];
       renderSelectedDigits(digits);
       digitsInput.value = "";
@@ -397,10 +395,9 @@
 
     reset.addEventListener("click", () => {
       clearTimeout(inputTimer);
-      resetState = true;
-      selectedItems = ["0"];
-      renderSelectedDigits("0");
-      digitsInput.value = "0";
+      selectedItems = [];
+      renderSelectedDigits("");
+      digitsInput.value = "";
       render();
     });
 
